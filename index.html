@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Carino 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 50% 0%, #2a0808 0%, #0d0202 70%);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+}
+
+/* Petals */
+.petal {
+  position: fixed;
+  border-radius: 50% 0 50% 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: fall linear infinite;
+  z-index: 0;
+}
+@keyframes fall {
+  0%   { transform: translateY(-30px) rotate(0deg);   opacity: 0.65; }
+  100% { transform: translateY(110vh) rotate(400deg); opacity: 0; }
+}
+
+/* Page */
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 44px 16px 70px;
+  position: relative;
+  z-index: 1;
+}
+
+.top-label {
+  color: #d4a5a5;
+  font-size: clamp(0.62rem, 2.5vw, 0.8rem);
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  font-weight: 300;
+  margin-bottom: 36px;
+  opacity: 0;
+  animation: fadeDown 1s ease forwards 0.6s;
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Scene */
+.scene {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0;
+  animation: fadeUp 1s ease forwards 0.9s;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Envelope container */
+.envelope-wrap {
+  width: 100%;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.85s cubic-bezier(0.4,0,0.2,1);
+  user-select: none;
+}
+.envelope-wrap:hover:not(.opened) { transform: scale(1.025); }
+.envelope-wrap.opened {
+  transform: translateY(30px);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Glow */
+.envelope-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 18px;
+  background: radial-gradient(ellipse, rgba(200,60,60,0.16) 0%, transparent 70%);
+  animation: glow 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glow {
+  0%,100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.06); }
+}
+
+/* SVG envelope */
+.env-svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 20px 44px rgba(0,0,0,0.6));
+}
+
+/* Flap animation */
+.env-flap {
+  transform-origin: 180px 30px; /* top-center of the triangle */
+  transition: transform 0.75s cubic-bezier(0.4,0,0.2,1);
+}
+.env-flap.open { transform: rotateX(180deg); }
+
+/* Wax seal */
+.wax-seal {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(46px, 13vw, 60px);
+  height: clamp(46px, 13vw, 60px);
+  background: radial-gradient(circle at 38% 35%, #e74c3c 0%, #7b241c 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(20px, 5.5vw, 26px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,150,150,0.3);
+  transition: opacity 0.35s, transform 0.35s;
+  z-index: 4;
+}
+.wax-seal.gone {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+  pointer-events: none;
+}
+
+/* Hint */
+.hint {
+  margin-top: 14px;
+  color: #b07070;
+  font-size: clamp(0.62rem, 2.5vw, 0.78rem);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  animation: blink 2.2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 0.4; }
+  50%      { opacity: 1; }
+}
+.hint.hidden { visibility: hidden; }
+
+/* Letter */
+.letter {
+  width: 100%;
+  max-width: 380px;
+  background: linear-gradient(160deg, #fffef8 0%, #fff8f0 100%);
+  border-radius: 6px;
+  padding: clamp(24px, 6vw, 38px) clamp(22px, 6vw, 36px) clamp(24px, 6vw, 32px);
+  box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+  margin-top: 0;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.7s ease 0.55s, max-height 1.1s ease 0.4s, margin-top 0.4s ease 0.4s;
+  position: relative;
+}
+.letter.show {
+  opacity: 1;
+  max-height: 1100px;
+  margin-top: 8px;
+}
+
+/* lined-paper feel */
+.letter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent, transparent 28px, rgba(180,130,110,0.1) 29px
+  );
+  pointer-events: none;
+  border-radius: 6px;
+}
+
+.letter-photo {
+  width: 100%;
+  height: clamp(170px, 46vw, 230px);
+  object-fit: cover;
+  object-position: center 20%;
+  border-radius: 5px;
+  margin-bottom: 20px;
+  display: block;
+  box-shadow: 0 5px 18px rgba(0,0,0,0.25);
+  filter: sepia(12%) contrast(1.06);
+  position: relative;
+}
+
+.letter-salutation {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 4vw, 1.3rem);
+  color: #9b2335;
+  margin-bottom: 10px;
+  text-align: center;
+  position: relative;
+}
+
+.divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(155,80,80,0.45), transparent);
+  margin: 10px auto;
+}
+
+.letter-body {
+  font-size: clamp(0.95rem, 3.3vw, 1.08rem);
+  line-height: 1.9;
+  color: #4a2820;
+  font-weight: 300;
+  text-align: center;
+  position: relative;
+}
+.letter-body em {
+  font-style: italic;
+  color: #9b2335;
+  font-weight: 400;
+}
+
+.letter-sign {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3.5vw, 1.15rem);
+  color: #9b2335;
+  margin-top: 16px;
+  text-align: right;
+  position: relative;
+}
+
+.close-btn {
+  display: block;
+  margin: 22px auto 0;
+  background: none;
+  border: 1px solid rgba(155,80,80,0.4);
+  border-radius: 24px;
+  color: #9b5050;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(0.72rem, 2.5vw, 0.82rem);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 9px 28px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  position: relative;
+}
+.close-btn:hover { background: rgba(155,60,60,0.1); color: #9b2335; }
+
+/* Heart burst */
+.heart-burst {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0;
+  animation: burstFly 1.3s ease forwards;
+  z-index: 100;
+}
+@keyframes burstFly {
+  0%   { opacity: 1; transform: translate(0,0) scale(0.4); }
+  60%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--tx),var(--ty)) scale(1.5); }
+}
+
+@media (max-width: 380px) {
+  .page { padding: 30px 12px 56px; }
+  .scene { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<div class="page">
+  <div class="top-label">A message for you, Carino ♡</div>
+
+  <div class="scene">
+
+    <!-- ENVELOPE -->
+    <div class="envelope-wrap" id="envelopeWrap" onclick="openEnvelope()">
+
+      <svg class="env-svg" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg">
+        <!-- envelope body -->
+        <rect width="360" height="230" rx="6" fill="#fdf0e0"/>
+        <!-- left side flap -->
+        <polygon points="0,230 0,30 180,130" fill="#eedaC2"/>
+        <!-- right side flap -->
+        <polygon points="360,230 360,30 180,130" fill="#e6ccaa"/>
+        <!-- bottom flap -->
+        <polygon points="0,230 360,230 180,130" fill="#f5e0c8"/>
+        <!-- shadow line across middle -->
+        <line x1="0" y1="30" x2="360" y2="30" stroke="#d8b898" stroke-width="0.8"/>
+        <!-- TOP FLAP – animatable -->
+        <polygon class="env-flap" id="envFlap" points="0,30 360,30 180,132" fill="#f0d8bc"/>
+      </svg>
+
+      <div class="wax-seal" id="waxSeal">♡</div>
+    </div>
+
+    <div class="hint" id="hint">tap to open</div>
+
+    <!-- LETTER (slides in below) -->
+    <div class="letter" id="letter">
+
+      <img
+        class="letter-photo"
+        src="WhatsApp Image 2026-05-11 at 12.52.40 PM.jpeg"
+        alt="Us together"
+      />
+
+      <div class="letter-salutation">My Dearest Carino,</div>
+      <div class="divider"></div>
+
+      <p class="letter-body">
+        In every moment I spend with you,<br>
+        <em>Sarah</em>, the world grows softer<br>
+        and so much warmer.<br>
+        <br>
+        Your smile is the only sunrise I need,<br>
+        and your presence — my favourite<br>
+        place to be in the whole world.<br>
+        <br>
+        Distance means nothing when<br>
+        someone means everything.<br>
+        And you, Carino,<br>
+        mean <em>everything</em>.<br>
+        <br>
+        I love you more than words dare say,<br>
+        but I will keep finding new words —<br>
+        every single day. 🌹
+      </p>
+
+      <div class="divider"></div>
+      <div class="letter-sign">— Forever yours Vittur Dim ♡</div>
+      <button class="close-btn" onclick="closeEnvelope()">close ✕</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* Petals */
+const petalWrap = document.getElementById('petals');
+const pColors = ['#e74c3c','#c0392b','#e91e63','#ff6b8a','#d63031'];
+for (let i = 0; i < 28; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const sz = 7 + Math.random() * 12;
+  p.style.cssText = `
+    left:${Math.random()*100}vw;
+    width:${sz}px; height:${sz}px;
+    background:${pColors[Math.floor(Math.random()*pColors.length)]};
+    animation-delay:${Math.random()*11}s;
+    animation-duration:${7+Math.random()*9}s;
+  `;
+  petalWrap.appendChild(p);
+}
+
+let opened = false;
+
+function openEnvelope() {
+  if (opened) return;
+  opened = true;
+
+  /* Flip flap */
+  document.getElementById('envFlap').classList.add('open');
+  /* Hide seal */
+  document.getElementById('waxSeal').classList.add('gone');
+  /* Hide hint */
+  document.getElementById('hint').classList.add('hidden');
+  /* Slide envelope down */
+  document.getElementById('envelopeWrap').classList.add('opened');
+
+  /* Burst hearts */
+  burst();
+
+  /* Reveal letter */
+  setTimeout(() => {
+    const letter = document.getElementById('letter');
+    letter.classList.add('show');
+    setTimeout(() => {
+      letter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 350);
+  }, 650);
+}
+
+function closeEnvelope() {
+  opened = false;
+  const letter = document.getElementById('letter');
+  letter.classList.remove('show');
+
+  setTimeout(() => {
+    document.getElementById('envelopeWrap').classList.remove('opened');
+    document.getElementById('envFlap').classList.remove('open');
+    document.getElementById('waxSeal').classList.remove('gone');
+    document.getElementById('hint').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 600);
+}
+
+function burst() {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 3;
+  const emojis = ['♡','❤','💕','💗','💖','🌹'];
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-burst';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    const angle = (Math.PI * 2 / 16) * i;
+    const dist  = 80 + Math.random() * 110;
+    h.style.cssText = `
+      left:${cx}px; top:${cy}px;
+      font-size:${14 + Math.random()*14}px;
+      animation-delay:${Math.random()*0.28}s;
+      --tx:${Math.cos(angle)*dist}px;
+      --ty:${Math.sin(angle)*dist}px;
+    `;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1900);
+  }
+}
+</script>
+</body>
+</html>
